@@ -56,6 +56,12 @@ export default function RootLayout() {
           href: null,
         }}
       />
+      <Tabs.Screen
+        name="developer"
+        options={{
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }

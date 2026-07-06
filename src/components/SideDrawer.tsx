@@ -90,14 +90,11 @@ export default function SideDrawer({ isVisible, onClose }: DrawerProps) {
       animationType="fade"
       onRequestClose={onClose}
     >
-    
       <View className="flex-1 relative justify-start">
-        
         <TouchableWithoutFeedback onPress={onClose}>
           <View className="absolute inset-0 bg-black/50" />
         </TouchableWithoutFeedback>
 
-     
         <SafeAreaView className="w-[80%] max-w-[250px] h-full bg-white border-r border-slate-200">
           {/* হেডার */}
           <View className="bg-[#006A4E] px-5 py-6">
