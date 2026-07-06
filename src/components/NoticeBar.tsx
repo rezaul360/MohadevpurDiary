@@ -1,34 +1,63 @@
-import { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Text, View } from "react-native";
+import { Megaphone } from "lucide-react-native";
+import { useEffect, useMemo, useState } from "react";
+import { View } from "react-native";
+import TextTicker from "react-native-text-ticker";
 
-const NoticeBar = () => {
-  const scrollX = useRef(new Animated.Value(400)).current; // স্ক্রিনের বাইরে থেকে শুরু হবে
-  const [notice, setNotice] = useState<string>("লোড হচ্ছে...");
+import { getLocalNotices } from "../database/notice.repository";
+import { Notice } from "../types/notice";
+
+export default function NoticeBar() {
+  const [notices, setNotices] = useState<Notice[]>([]);
 
   useEffect(() => {
-    Animated.loop(
-      Animated.timing(scrollX, {
-        toValue: -400, // স্ক্রিনের বাম দিকে হারিয়ে যাবে
-        duration: 10000,
-        easing: Easing.linear,
-        useNativeDriver: true,
-      }),
-    ).start();
-  }, [scrollX]);
+    loadNotices();
+  }, []);
+
+  async function loadNotices() {
+    try {
+      const data = await getLocalNotices();
+      setNotices(data);
+    } catch (error) {
+      console.error("Failed to load notices:", error);
+    }
+  }
+
+  const tickerText = useMemo(() => {
+    if (notices.length === 0) {
+      return "📢 কোনো নোটিশ পাওয়া যায়নি।";
+    }
+
+    return notices.map((item) => item.text).join("   ●   ");
+  }, [notices]);
 
   return (
-    <View className="bg-amber-400 px-4 py-2 border-b border-emerald-800 overflow-hidden flex-row">
-      <Animated.View style={{ transform: [{ translateX: scrollX }] }}>
-        <Text
-          className="text-xs font-bold text-[#006A4E]"
-          numberOfLines={1} // এটি নিশ্চিত করবে টেক্সট এক লাইনেই থাকবে
-          style={{ width: 500 }} // পর্যাপ্ত জায়গা নির্ধারণ করে দেওয়া
+    <View
+      className="mx-4 mt-3 mb-2 flex-row items-center rounded-2xl border border-amber-300 bg-amber-50 px-3 py-3"
+      style={{
+        elevation: 2,
+      }}
+    >
+      <View className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-amber-500">
+        <Megaphone size={20} color="#fff" />
+      </View>
+
+      <View className="flex-1 overflow-hidden">
+        <TextTicker
+          style={{
+            fontSize: 15,
+            fontWeight: "700",
+            color: "#78350F",
+          }}
+          duration={22000}
+          loop
+          bounce={false}
+          repeatSpacer={120}
+          marqueeDelay={500}
+          scrollSpeed={40}
         >
-          📢 jhg jjhgghd kjhvgvb
-        </Text>
-      </Animated.View>
+          {tickerText}
+        </TextTicker>
+      </View>
     </View>
   );
-};
-
-export default NoticeBar;
+}

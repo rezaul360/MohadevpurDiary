@@ -6,7 +6,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import CategoryCard from "../../src/components/CategoryCard";
 import Header from "../../src/components/Header";
 
-import { getCategories } from "../../src/services/category.service";
+import { getLocalCategories } from "../../src/database/category.repository";
+import { initDatabase } from "../../src/database/database";
+import { syncAll } from "../../src/services/sync.service";
 import { Category } from "../../src/types/category";
 
 export default function Index() {
@@ -16,21 +18,25 @@ export default function Index() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadCategories();
+    initialize();
   }, []);
 
-  async function loadCategories() {
+  async function initialize() {
     try {
-      const data = await getCategories();
+      // SQLite Database ও Tables তৈরি
+      await initDatabase();
 
-      console.log("🔥 Categories:", data);
-      console.log("🔥 Count:", data.length);
+      // Firestore → SQLite Sync
+      await syncAll();
 
-      setCategories(
-        data.filter((item) => item.isActive).sort((a, b) => a.order - b.order),
-      );
+      // SQLite → UI
+      const localCategories = await getLocalCategories();
+
+      console.log("📦 Local Categories:", localCategories.length);
+
+      setCategories(localCategories);
     } catch (error) {
-      console.error("Failed to load categories:", error);
+      console.error("Failed to initialize app:", error);
     } finally {
       setLoading(false);
     }
@@ -64,11 +70,16 @@ export default function Index() {
         contentContainerStyle={{
           paddingHorizontal: 16,
           paddingBottom: 30,
+          flexGrow: categories.length === 0 ? 1 : undefined,
         }}
-        columnWrapperStyle={{
-          justifyContent: "space-between",
-          marginBottom: 12,
-        }}
+        columnWrapperStyle={
+          categories.length > 1
+            ? {
+                justifyContent: "space-between",
+                marginBottom: 12,
+              }
+            : undefined
+        }
         renderItem={({ item }) => (
           <CategoryCard
             item={item}
@@ -76,7 +87,7 @@ export default function Index() {
           />
         )}
         ListEmptyComponent={
-          <View className="items-center justify-center py-20">
+          <View className="flex-1 items-center justify-center">
             <Text className="text-center text-base text-slate-500">
               কোনো ক্যাটাগরি পাওয়া যায়নি।
             </Text>

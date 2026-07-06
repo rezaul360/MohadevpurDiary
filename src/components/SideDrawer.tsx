@@ -90,15 +90,16 @@ export default function SideDrawer({ isVisible, onClose }: DrawerProps) {
       animationType="fade"
       onRequestClose={onClose}
     >
-      <View className="flex-1 flex-row">
-        {/* Overlay */}
+    
+      <View className="flex-1 relative justify-start">
+        
         <TouchableWithoutFeedback onPress={onClose}>
-          <View className="flex-1 bg-black/50" />
+          <View className="absolute inset-0 bg-black/50" />
         </TouchableWithoutFeedback>
 
-        {/* Drawer */}
-        <SafeAreaView className="w-[80%] max-w-[320px] bg-white border-l border-slate-200">
-          {/* Header */}
+     
+        <SafeAreaView className="w-[80%] max-w-[250px] h-full bg-white border-r border-slate-200">
+          {/* হেডার */}
           <View className="bg-[#006A4E] px-5 py-6">
             <TouchableOpacity
               className="absolute top-5 right-5"
@@ -116,7 +117,7 @@ export default function SideDrawer({ isVisible, onClose }: DrawerProps) {
             </Text>
           </View>
 
-          {/* Menu */}
+          {/* মেনু স্ক্রল ভিউ */}
           <ScrollView
             showsVerticalScrollIndicator={false}
             className="flex-1 px-4 py-3"
@@ -160,7 +161,7 @@ export default function SideDrawer({ isVisible, onClose }: DrawerProps) {
             ))}
           </ScrollView>
 
-          {/* Footer */}
+          {/* ফুটার */}
           <View className="border-t border-slate-200 bg-slate-50 p-5">
             <View className="flex-row items-center">
               <Text className="mr-3 text-2xl">👤</Text>
